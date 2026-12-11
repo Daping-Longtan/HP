@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>○○里 里民服務網</title>
+<!--
+  ★★ 修改說明 ★★
+  1. 用記事本或 GitHub 網頁編輯，把「○○」「範例」的地方改成你們里的資料。
+  2. 搜尋「【修改】」可快速找到需要改的地方。
+-->
+<style>
+  :root {
+    --main: #2f7d5b;
+    --main-dark: #1f5a41;
+    --accent: #f4a259;
+    --bg: #fbf8f1;
+    --card: #ffffff;
+    --text: #333;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 19px;
+    line-height: 1.7;
+  }
+  header {
+    background: linear-gradient(135deg, var(--main), #5fb18a);
+    color: #fff;
+    text-align: center;
+    padding: 36px 16px 28px;
+  }
+  header h1 { margin: 0 0 6px; font-size: 2rem; letter-spacing: 2px; }
+  header p { margin: 0; font-size: 1.05rem; opacity: .95; }
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,.08);
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+    padding: 8px;
+  }
+  nav a {
+    text-decoration: none;
+    color: var(--main-dark);
+    background: #eaf5ef;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: .95rem;
+    font-weight: 600;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 16px; }
+  section {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 20px 22px;
+    margin: 18px 0;
+    box-shadow: 0 2px 10px rgba(0,0,0,.06);
+    scroll-margin-top: 70px;
+  }
+  h2 {
+    margin: 0 0 12px;
+    color: var(--main-dark);
+    font-size: 1.45rem;
+    border-left: 6px solid var(--accent);
+    padding-left: 10px;
+  }
+  .notice { border-bottom: 1px dashed #ddd; padding: 10px 0; }
+  .notice:last-child { border-bottom: none; }
+  .date { color: #888; font-size: .9rem; }
+  .tag {
+    display: inline-block; background: var(--accent); color: #fff;
+    font-size: .8rem; padding: 1px 8px; border-radius: 10px; margin-right: 6px;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid #eee; }
+  th { background: #eaf5ef; color: var(--main-dark); }
+  .chief { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .avatar {
+    width: 110px; height: 110px; border-radius: 50%;
+    background: #d9eee3; display: flex; align-items: center; justify-content: center;
+    font-size: 3.2rem; flex-shrink: 0;
+  }
+  .btn {
+    display: inline-block; text-decoration: none; color: #fff;
+    background: var(--main); padding: 10px 20px; border-radius: 28px;
+    font-weight: 700; margin: 4px 4px 4px 0;
+  }
+  .btn.orange { background: var(--accent); }
+  .emergency { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  .emergency a {
+    text-decoration: none; text-align: center; color: #fff;
+    background: #d9534f; border-radius: 14px; padding: 14px 8px;
+    font-weight: 700; font-size: 1.1rem;
+  }
+  .emergency a.green { background: var(--main); }
+  .emergency a small { display: block; font-weight: 400; font-size: .85rem; opacity: .9; }
+  footer { text-align: center; color: #888; font-size: .9rem; padding: 24px 16px 40px; }
+  @media (max-width: 480px) { body { font-size: 18px; } header h1 { font-size: 1.6rem; } }
+</style>
+</head>
+<body>
+
+<header>
+  <!-- 【修改】里名 -->
+  <h1>🏡 ○○區 ○○里</h1>
+  <p>歡迎來到里民服務網，有事找里辦公室，大家一起把家園照顧好！</p>
+</header>
+
+<nav>
+  <a href="#news">最新公告</a>
+  <a href="#events">活動行事曆</a>
+  <a href="#trash">垃圾車時間</a>
+  <a href="#chief">里長簡介</a>
+  <a href="volunteers.html">志工隊</a>
+  <a href="#emergency">緊急電話</a>
+  <a href="#feedback">意見回報</a>
+</nav>
+
+<main>
+
+  <!-- ========== 最新公告 ========== -->
+  <section id="news">
+    <h2>📢 最新公告</h2>
+    <!-- 【修改】複製下面一整塊 <div class="notice"> 就能新增公告 -->
+    <div class="notice">
+      <span class="tag">重要</span><strong>範例：里民大會舉行通知</strong>
+      <div class="date">2026/12/20 發布</div>
+      <div>本里將於 12 月 28 日（週日）上午 9:00 在里活動中心舉行里民大會，歡迎大家踴躍參加，現場備有茶點。</div>
+    </div>
+    <div class="notice">
+      <span class="tag">提醒</span><strong>範例：冬季寒流，請注意保暖</strong>
+      <div class="date">2026/12/10 發布</div>
+      <div>近期氣溫較低，請長輩多添衣物、減少清晨外出。有需要協助請聯絡里辦公室。</div>
+    </div>
+  </section>
+
+  <!-- ========== 活動行事曆 ========== -->
+  <section id="events">
+    <h2>📅 社區活動行事曆</h2>
+    <table>
+      <tr><th>日期</th><th>活動</th><th>地點</th></tr>
+      <!-- 【修改】改成你們里的活動 -->
+      <tr><td>12/28（日）9:00</td><td>里民大會</td><td>里活動中心</td></tr>
+      <tr><td>每週三 14:00</td><td>長輩健康操</td><td>里公園</td></tr>
+      <tr><td>1/15（四）10:00</td><td>防詐騙宣導講座</td><td>里活動中心</td></tr>
+    </table>
+  </section>
+
+  <!-- ========== 垃圾車時間 ========== -->
+  <section id="trash">
+    <h2>🚛 垃圾車與資源回收</h2>
+    <table>
+      <tr><th>停靠點</th><th>時間</th></tr>
+      <!-- 【修改】改成實際停靠點與時間（可查詢當地環保局） -->
+      <tr><td>○○路與○○街口</td><td>18:30</td></tr>
+      <tr><td>○○公園旁</td><td>18:45</td></tr>
+      <tr><td>里辦公室前</td><td>19:00</td></tr>
+    </table>
+    <p><strong>收運日：</strong>週一、二、四、五、六收垃圾；<strong>週二、四、六</strong>收資源回收（範例，請依實際修改）。<br>
+    ♻️ 小提醒：廚餘請另外分類，玻璃破片請包好再丟。</p>
+  </section>
+
+  <!-- ========== 里長簡介 ========== -->
+  <section id="chief">
+    <h2>👤 里長與里辦公室</h2>
+    <div class="chief">
+      <div class="avatar">🙂</div>
+      <div>
+        <!-- 【修改】姓名、簡介 -->
+        <strong style="font-size:1.3rem;">○○○ 里長</strong><br>
+        服務里民，用心經營社區。有任何問題，歡迎隨時聯絡里辦公室！
+      </div>
+    </div>
+    <p>
+      🏢 <strong>地址：</strong>○○區○○路○○號<br>
+      📞 <strong>電話：</strong><a href="tel:0200000000">(02) 0000-0000</a><br>
+      🕘 <strong>服務時間：</strong>週一至週五 9:00–17:00（範例）
+    </p>
+    <a class="btn" href="tel:0200000000">📞 撥打里辦公室</a>
+    <a class="btn orange" href="https://www.google.com/maps/search/?api=1&query=○○區○○路○○號" target="_blank" rel="noopener">📍 看地圖</a>
+  </section>
+
+  <!-- ========== 志工隊（連到子分頁） ========== -->
+  <section id="volunteers">
+    <h2>🤝 里的志工隊</h2>
+    <p>祥和志工、環保志工、巡守隊，認識守護我們社區的夥伴們。</p>
+    <a class="btn" href="volunteers.html">看志工隊介紹 →</a>
+  </section>
+
+  <!-- ========== 緊急電話 ========== -->
+  <section id="emergency">
+    <h2>🚨 緊急聯絡電話</h2>
+    <p>手機點一下按鈕就能直接撥打。</p>
+    <div class="emergency">
+      <a href="tel:110">警察報案<small>110</small></a>
+      <a href="tel:119">火警／救護車<small>119</small></a>
+      <a href="tel:165" class="green">防詐騙諮詢<small>165</small></a>
+      <a href="tel:113" class="green">婦幼保護專線<small>113</small></a>
+      <a href="tel:1999" class="green">市民服務專線<small>1999（部分縣市適用）</small></a>
+      <!-- 【修改】區公所電話 -->
+      <a href="tel:0200000000" class="green">區公所<small>(02) 0000-0000</small></a>
+    </div>
+  </section>
+
+  <!-- ========== 意見回報 ========== -->
+  <section id="feedback">
+    <h2>💬 里民意見與問題回報</h2>
+    <p>路燈壞了、水溝堵塞、環境髒亂……都可以告訴我們，里辦公室會協助處理。</p>
+    <!-- 【修改】把 # 換成你的 Google 表單連結 -->
+    <a class="btn" href="#" target="_blank" rel="noopener">📝 填寫回報表單</a>
+    <a class="btn orange" href="#" target="_blank" rel="noopener">💚 加入里民 LINE 群組</a>
+  </section>
+
+</main>
+
+<footer>
+  © 2026 ○○區○○里辦公室　｜　本網站為里民服務用途<br>
+  最後更新：2026/12/11
+</footer>
+
+</body>
+</html>
