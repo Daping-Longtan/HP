@@ -97,6 +97,55 @@
   .emergency a small { display: block; font-weight: 400; font-size: .85rem; opacity: .9; }
   footer { text-align: center; color: #888; font-size: .9rem; padding: 24px 16px 40px; }
   @media (max-width: 480px) { body { font-size: 18px; } header h1 { font-size: 1.6rem; } }
+<style>
+  .topnav {
+    position: sticky; top: 0; z-index: 20;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,.1);
+  }
+  .topnav-tabs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 6px;
+    padding: 8px;
+  }
+  .topnav-tabs button {
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1f5a41;
+    background: #eaf5ef;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    padding: 10px 6px;
+    cursor: pointer;
+  }
+  .topnav-tabs button.active {
+    background: #2f7d5b;
+    color: #fff;
+  }
+  .topnav-panel {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    padding: 10px 10px 14px;
+    background: #f4faf7;
+    border-top: 1px solid #dcebe3;
+  }
+  .topnav-panel[hidden] { display: none; }
+  .topnav-panel a {
+    text-decoration: none;
+    color: #1f5a41;
+    background: #fff;
+    border: 2px solid #2f7d5b;
+    padding: 8px 16px;
+    border-radius: 22px;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+  /* 讓點選項目後，標題不會被固定的選單擋住 */
+  section { scroll-margin-top: 110px; }
+</style>
+
+
 </style>
 </head>
 <body>
@@ -106,18 +155,38 @@
   <p>歡迎來到里民服務網，有事找里辦公室，大家一起把家園照顧好！</p>
 </header>
 
-<nav>
-  <a href="#news">最新公告</a>
-  <a href="#events">活動行事曆</a>
-  <a href="#trash">垃圾車時間</a>
-  <a href="transport.html">大平公車資訊</a>
-  <a href="volunteers.html">志工隊資訊</a>
-  <a href="activities.html">快樂活動</a>
-  <a href="restaurants.html">餐廳介紹</a>
+<!-- 【修改】想換分類或項目名稱，直接改文字；連結 #xxx 是頁面內跳轉，xxx.html 是其他分頁 -->
+<div class="topnav" id="topnav" role="navigation" aria-label="主選單">
+  <div class="topnav-tabs">
+    <button type="button" data-target="g-news"    aria-expanded="false">📢 最新消息</button>
+    <button type="button" data-target="g-life"    aria-expanded="false">🏡 生活資訊</button>
+    <button type="button" data-target="g-service" aria-expanded="false">🤝 社區服務</button>
+    <button type="button" data-target="g-help"    aria-expanded="false">🚨 緊急與回報</button>
+  </div>
+
+  <div class="topnav-panel" id="g-news" hidden>
+    <a href="#news">最新公告</a>
+    <a href="#events">活動行事曆</a>
+  </div>
+
+  <div class="topnav-panel" id="g-life" hidden>
+    <a href="#trash">垃圾車時間</a>
+    <a href="transport.html">大平公車資訊</a>
+    <a href="restaurants.html">餐廳介紹</a>
+  </div>
+
+  <div class="topnav-panel" id="g-service" hidden>
     <a href="#chief">里長簡介</a>
-  <a href="#emergency">緊急電話</a>
-  <a href="#feedback">意見回報</a>
-</nav>
+    <a href="volunteers.html">志工隊</a>
+    <!-- 如果還沒上傳 activities.html，請先把下面這行刪掉 -->
+    <a href="activities.html">學習與關懷</a>
+  </div>
+
+  <div class="topnav-panel" id="g-help" hidden>
+    <a href="#emergency">緊急電話</a>
+    <a href="#feedback">意見回報</a>
+  </div>
+</div>
 
 <main>
 
@@ -245,6 +314,46 @@
   © 2026 ○○區○○里辦公室　｜　本網站為里民服務用途<br>
   最後更新：2026/12/11
 </footer>
+
+  <!-- ======================= 【第 3 段】JavaScript ======================= -->
+<script>
+  (function () {
+    var nav = document.getElementById('topnav');
+    var tabs = nav.querySelectorAll('[data-target]');
+    var panels = nav.querySelectorAll('.topnav-panel');
+
+    function closeAll() {
+      tabs.forEach(function (t) {
+        t.classList.remove('active');
+        t.setAttribute('aria-expanded', 'false');
+      });
+      panels.forEach(function (p) { p.hidden = true; });
+    }
+
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        var panel = document.getElementById(t.getAttribute('data-target'));
+        var wasOpen = !panel.hidden;
+        closeAll();
+        if (!wasOpen) {
+          panel.hidden = false;
+          t.classList.add('active');
+          t.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+
+    // 點選項目後自動收起選單
+    nav.querySelectorAll('.topnav-panel a').forEach(function (a) {
+      a.addEventListener('click', closeAll);
+    });
+
+    // 點選單以外的地方也收起
+    document.addEventListener('click', function (e) {
+      if (!nav.contains(e.target)) closeAll();
+    });
+  })();
+</script>
 
 </body>
 </html>
