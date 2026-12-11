@@ -13,6 +13,22 @@
 <style>
   :root { --main:#2f7d5b; --main-dark:#1f5a41; --accent:#f4a259; --bg:#fbf8f1; --text:#333; }
   * { box-sizing: border-box; }
+   nav {
+    position: sticky; top: 0; z-index: 10;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,.08);
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+    padding: 8px;
+  }
+  nav a {
+    text-decoration: none;
+    color: var(--main-dark);
+    background: #eaf5ef;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: .95rem;
+    font-weight: 600;
+  }
   body { margin:0; font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;
     background:var(--bg); color:var(--text); font-size:19px; line-height:1.7; }
   header { background:linear-gradient(135deg,var(--main),#5fb18a); color:#fff; text-align:center; padding:30px 16px 24px; }
@@ -35,22 +51,7 @@
   ol, ul { padding-left:1.3em; }
   .note { font-size:.9rem; color:#777; }
   footer { text-align:center; color:#888; font-size:.9rem; padding:24px 16px 40px; }
-  nav {
-    position: sticky; top: 0; z-index: 10;
-    background: #fff;
-    box-shadow: 0 2px 6px rgba(0,0,0,.08);
-    display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
-    padding: 8px;
-  }
-  nav a {
-    text-decoration: none;
-    color: var(--main-dark);
-    background: #eaf5ef;
-    padding: 6px 14px;
-    border-radius: 20px;
-    font-size: .95rem;
-    font-weight: 600;
-  }
+ 
 </style>
 </head>
 <body>
