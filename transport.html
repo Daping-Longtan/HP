@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>公車查詢 | 龍潭區大平里</title>
+<!--
+  ★ 修改說明 ★
+  1. 搜尋「【修改】」可找到需要補充的地方。
+  2. 要新增其他站牌：複製一整塊 <section class="stop"> ... </section>，
+     換成新的站名與查詢網址即可（查詢網址就是在桃園市公車動態資訊網搜尋該站後，複製瀏覽器網址列的網址）。
+-->
+<style>
+  :root { --main:#2f7d5b; --main-dark:#1f5a41; --accent:#f4a259; --bg:#fbf8f1; --text:#333; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;
+    background:var(--bg); color:var(--text); font-size:19px; line-height:1.7; }
+  header { background:linear-gradient(135deg,var(--main),#5fb18a); color:#fff; text-align:center; padding:30px 16px 24px; }
+  header h1 { margin:0 0 6px; font-size:1.9rem; letter-spacing:2px; }
+  header p { margin:0; opacity:.95; }
+  .back { display:inline-block; margin:14px 0 0 16px; text-decoration:none; color:var(--main-dark);
+    background:#eaf5ef; padding:6px 16px; border-radius:20px; font-weight:700; }
+  main { max-width:860px; margin:0 auto; padding:16px; }
+  section { background:#fff; border-radius:16px; padding:20px 22px; margin:18px 0;
+    box-shadow:0 2px 10px rgba(0,0,0,.06); }
+  h2 { margin:0 0 10px; color:var(--main-dark); font-size:1.5rem; border-left:6px solid var(--accent); padding-left:10px; }
+  .bigbtn { display:block; text-align:center; text-decoration:none; color:#fff;
+    background:var(--main); padding:18px 12px; border-radius:18px;
+    font-size:1.3rem; font-weight:700; margin:14px 0 6px;
+    box-shadow:0 3px 8px rgba(47,125,91,.35); }
+  .bigbtn small { display:block; font-weight:400; font-size:.9rem; opacity:.95; }
+  .btn { display:inline-block; text-decoration:none; color:#fff; background:var(--accent);
+    padding:10px 20px; border-radius:28px; font-weight:700; margin:4px 4px 4px 0; }
+  iframe { width:100%; height:300px; border:0; border-radius:12px; margin-top:8px; }
+  ol, ul { padding-left:1.3em; }
+  .note { font-size:.9rem; color:#777; }
+  footer { text-align:center; color:#888; font-size:.9rem; padding:24px 16px 40px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🚌 公車查詢</h1>
+  <p>隨時查詢公車到站時間，出門不用等</p>
+</header>
+
+<a class="back" href="index.html">← 回首頁</a>
+
+<main>
+
+  <!-- ===== 大平站 ===== -->
+  <section class="stop" id="daping">
+    <h2>📍 大平站</h2>
+    <p>點下面的大按鈕，就能看到這個站牌有哪些路線，以及公車<strong>即時到站時間</strong>。資料來自桃園市政府公車動態資訊網，隨時更新。</p>
+
+    <a class="bigbtn" target="_blank" rel="noopener"
+       href="https://ebus.tycg.gov.tw/ebus/route-search/%E5%A4%A7%E5%9D%AA-24.829949-121.243241">
+      🚌 查詢大平站公車到站時間
+      <small>點一下開啟桃園市公車動態資訊網</small>
+    </a>
+
+    <p class="note">站牌在查詢系統中的名稱為「大坪」。</p>
+
+    <h2 style="margin-top:22px;">🗺️ 站牌位置</h2>
+    <iframe loading="lazy" title="大平站 位置地圖"
+      src="https://www.google.com/maps?q=24.829949,121.243241&output=embed"></iframe>
+    <a class="btn" target="_blank" rel="noopener"
+       href="https://www.google.com/maps/search/?api=1&query=24.829949,121.243241">🧭 用 Google 地圖導航到站牌</a>
+  </section>
+
+  <!-- ===== 使用小教學 ===== -->
+  <section>
+    <h2>📖 怎麼看到站時間？</h2>
+    <ol>
+      <li>點上方綠色大按鈕，開啟公車動態資訊網。</li>
+      <li>看到路線清單後，點選你要搭的路線。</li>
+      <li>畫面會顯示公車還有幾分鐘到站，也可以看到公車目前的位置。</li>
+    </ol>
+    <p class="note">小提醒：顯示的是預估時間，遇到塞車或天候不佳可能會有誤差，請提早到站牌等候。</p>
+  </section>
+
+  <!-- 【修改】可在這裡補充里民常搭的路線，例如：
+  <section>
+    <h2>⭐ 里民常搭路線</h2>
+    <ul>
+      <li>○○ 路：往龍潭市區</li>
+      <li>○○ 路：往中壢</li>
+    </ul>
+  </section>
+  -->
+
+  <section>
+    <h2>☎️ 有問題嗎？</h2>
+    <p>如果連結打不開，或不太會使用，歡迎洽里辦公室，我們協助您。</p>
+    <a class="btn" href="tel:0200000000">📞 洽詢里辦公室</a>
+  </section>
+
+</main>
+
+<footer>
+  © 2026 龍潭區大平里辦公室<br>
+  公車資料來源：桃園市政府公車動態資訊網<br>
+  <a href="index.html" style="color:#888;">回首頁</a>
+</footer>
+
+</body>
+</html>
