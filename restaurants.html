@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大平里美食地圖 | 龍潭區大平里</title>
+<!--
+  ★ 修改說明 ★
+  1. 搜尋「【修改】」可找到需要補充的地方（例如店家招牌菜）。
+  2. 要新增餐廳：複製一整塊 <article class="card" ...> ... </article>，
+     改掉店名、地址、電話、營業時間，以及地圖 iframe 裡 q= 後面的地址與店名即可。
+  3. data-type 可填：chinese（中式／客家）或 cafe（咖啡／早午餐），用來讓上方按鈕篩選。
+-->
+<style>
+  :root { --main:#2f7d5b; --main-dark:#1f5a41; --accent:#f4a259; --bg:#fbf8f1; --text:#333; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;
+    background:var(--bg); color:var(--text); font-size:19px; line-height:1.7; }
+  header { background:linear-gradient(135deg,var(--main),#5fb18a); color:#fff; text-align:center; padding:30px 16px 24px; }
+  header h1 { margin:0 0 6px; font-size:1.9rem; letter-spacing:2px; }
+  header p { margin:0; opacity:.95; }
+  .back { display:inline-block; margin:14px 0 0 16px; text-decoration:none; color:var(--main-dark);
+    background:#eaf5ef; padding:6px 16px; border-radius:20px; font-weight:700; }
+  main { max-width:960px; margin:0 auto; padding:16px; }
+  .panel { background:#fff; border-radius:16px; padding:18px 20px; margin:16px 0;
+    box-shadow:0 2px 10px rgba(0,0,0,.06); }
+  h2 { margin:0 0 10px; color:var(--main-dark); font-size:1.4rem; border-left:6px solid var(--accent); padding-left:10px; }
+  .overview iframe { width:100%; height:360px; border:0; border-radius:12px; }
+  .filters { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 0; }
+  .filters button { font:inherit; font-size:.95rem; font-weight:700; cursor:pointer;
+    border:2px solid var(--main); background:#fff; color:var(--main-dark);
+    padding:6px 18px; border-radius:22px; }
+  .filters button.active { background:var(--main); color:#fff; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:18px; }
+  .card { background:#fff; border-radius:16px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,.07);
+    display:flex; flex-direction:column; }
+  .card iframe { width:100%; height:200px; border:0; display:block; }
+  .card .body { padding:14px 18px 18px; flex:1; display:flex; flex-direction:column; }
+  .card h3 { margin:0 0 4px; font-size:1.3rem; color:var(--main-dark); }
+  .tag { display:inline-block; background:var(--accent); color:#fff; font-size:.8rem;
+    padding:1px 10px; border-radius:10px; margin-bottom:6px; align-self:flex-start; }
+  .card p { margin:4px 0 8px; font-size:.98rem; }
+  .meta { font-size:.95rem; background:#f4faf7; border-radius:10px; padding:8px 12px; margin:4px 0 10px; }
+  .meta b { color:var(--main-dark); }
+  .actions { margin-top:auto; }
+  .btn { display:inline-block; text-decoration:none; color:#fff; background:var(--main);
+    padding:8px 16px; border-radius:24px; font-weight:700; font-size:.95rem; margin:4px 4px 0 0; }
+  .btn.orange { background:var(--accent); }
+  .note { font-size:.9rem; color:#777; }
+  .hidden { display:none; }
+  footer { text-align:center; color:#888; font-size:.9rem; padding:24px 16px 40px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍜 大平里美食地圖</h1>
+  <p>桃園市龍潭區大平里，在地餐廳與咖啡館一次看</p>
+</header>
+
+<a class="back" href="index.html">← 回首頁</a>
+
+<main>
+
+  <!-- 總覽地圖 -->
+  <div class="panel overview">
+    <h2>📍 大平里餐廳總覽地圖</h2>
+    <iframe
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
+      title="大平里餐廳總覽地圖"
+      src="https://www.google.com/maps?q=餐廳+桃園市龍潭區大平里&output=embed"></iframe>
+    <p class="note">地圖可以用手指拖曳、放大縮小。點下方店家卡片的「導航」可直接開啟 Google 地圖。</p>
+  </div>
+
+  <!-- 篩選按鈕 -->
+  <div class="panel">
+    <h2>🍽️ 店家介紹</h2>
+    <div class="filters" id="filters">
+      <button class="active" data-filter="all">全部</button>
+      <button data-filter="chinese">中式／客家料理</button>
+      <button data-filter="cafe">咖啡／早午餐</button>
+    </div>
+  </div>
+
+  <div class="grid" id="grid">
+
+    <!-- ===== 1. 村子裡 ===== -->
+    <article class="card" data-type="chinese">
+      <iframe loading="lazy" title="村子裡 地圖"
+        src="https://www.google.com/maps?q=村子裡+桃園市龍潭區石門路27號&output=embed"></iframe>
+      <div class="body">
+        <span class="tag">餐廳</span>
+        <h3>村子裡</h3>
+        <p>環境舒適的在地餐廳，平日下午 14:00–17:00 另有下午茶時段。<br>【修改】可補充招牌餐點。</p>
+        <div class="meta">
+          <b>地址：</b>龍潭區石門路 27 號<br>
+          <b>電話：</b><a href="tel:034712659">03-471-2659</a><br>
+          <b>營業：</b>週一至週五 11:30–20:00；週六、日 11:30–15:00、17:00–20:00
+        </div>
+        <div class="actions">
+          <a class="btn" href="tel:034712659">📞 撥打電話</a>
+          <a class="btn orange" target="_blank" rel="noopener"
+             href="https://www.google.com/maps/search/?api=1&query=村子裡+桃園市龍潭區石門路27號">🧭 導航</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===== 2. 亨味食堂 ===== -->
+    <article class="card" data-type="chinese">
+      <iframe loading="lazy" title="亨味食堂 地圖"
+        src="https://www.google.com/maps?q=亨味食堂+桃園市龍潭區民治十六街87巷25號&output=embed"></iframe>
+      <div class="body">
+        <span class="tag">客家料理</span>
+        <h3>亨味食堂</h3>
+        <p>客家料理餐廳，適合家人朋友聚餐。<br>【修改】可補充招牌菜，例如客家小炒、薑絲大腸等。</p>
+        <div class="meta">
+          <b>地址：</b>龍潭區民治十六街 87 巷 25 號<br>
+          <b>電話：</b><a href="tel:0910513258">0910-513-258</a><br>
+          <b>營業：</b>週二公休；週一、三至五 11:00–14:00、17:00–19:30；週六、日 11:00–15:30、16:30–19:30
+        </div>
+        <div class="actions">
+          <a class="btn" href="tel:0910513258">📞 撥打電話</a>
+          <a class="btn orange" target="_blank" rel="noopener"
+             href="https://www.google.com/maps/search/?api=1&query=亨味食堂+桃園市龍潭區民治十六街87巷25號">🧭 導航</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===== 3. 全家福平價海鮮餐廳 ===== -->
+    <article class="card" data-type="chinese">
+      <iframe loading="lazy" title="全家福平價海鮮餐廳 地圖"
+        src="https://www.google.com/maps?q=全家福平價海鮮餐廳+桃園市龍潭區永和路2號&output=embed"></iframe>
+      <div class="body">
+        <span class="tag">海鮮・熱炒</span>
+        <h3>全家福平價海鮮餐廳</h3>
+        <p>平價海鮮與熱炒餐廳，份量大方，適合多人合菜。<br>【修改】可補充招牌菜。</p>
+        <div class="meta">
+          <b>地址：</b>龍潭區永和路 2 號<br>
+          <b>電話：</b><a href="tel:034712626">03-471-2626</a><br>
+          <b>營業：</b>每日 11:00–20:00
+        </div>
+        <div class="actions">
+          <a class="btn" href="tel:034712626">📞 撥打電話</a>
+          <a class="btn orange" target="_blank" rel="noopener"
+             href="https://www.google.com/maps/search/?api=1&query=全家福平價海鮮餐廳+桃園市龍潭區永和路2號">🧭 導航</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===== 4. Hukou Old Street Hakka Fresh Fish Restaurant ===== -->
+    <article class="card" data-type="chinese">
+      <iframe loading="lazy" title="Hukou Old Street Hakka Fresh Fish Restaurant 地圖"
+        src="https://www.google.com/maps?q=Hukou+Old+Street+Hakka+Fresh+Fish+Restaurant+桃園市龍潭區龍源路大平段790號&output=embed"></iframe>
+      <div class="body">
+        <span class="tag">客家鮮魚</span>
+        <!-- 【修改】請把下面店名改成中文店名 -->
+        <h3>Hukou Old Street Hakka Fresh Fish Restaurant</h3>
+        <p>客家鮮魚料理餐廳，由百年老屋改建，店旁設有停車位。</p>
+        <div class="meta">
+          <b>地址：</b>龍潭區龍源路大平段 790 號<br>
+          <b>電話：</b><a href="tel:034112971">03-411-2971</a><br>
+          <b>營業：</b>週四公休；週一、二、三、五 11:00–14:00、17:00–19:00；週六、日 11:00–19:50
+        </div>
+        <div class="actions">
+          <a class="btn" href="tel:034112971">📞 撥打電話</a>
+          <a class="btn orange" target="_blank" rel="noopener"
+             href="https://www.google.com/maps/search/?api=1&query=Hukou+Old+Street+Hakka+Fresh+Fish+Restaurant+桃園市龍潭區龍源路大平段790號">🧭 導航</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===== 5. 民治58 ===== -->
+    <article class="card" data-type="cafe">
+      <iframe loading="lazy" title="民治58 地圖"
+        src="https://www.google.com/maps?q=民治58+桃園市龍潭區民治路58號&output=embed"></iframe>
+      <div class="body">
+        <span class="tag">早午餐・咖啡</span>
+        <h3>民治58</h3>
+        <p>早午餐、輕食與咖啡，備有素食選擇，歡迎提前預約。</p>
+        <div class="meta">
+          <b>地址：</b>龍潭區民治路 58 號<br>
+          <b>電話：</b><a href="tel:034714529">03-471-4529</a><br>
+          <b>營業：</b>週一至週五 8:30–15:00；週六、日 8:30–16:00
+        </div>
+        <div class="actions">
+          <a class="btn" href="tel:034714529">📞 撥打電話</a>
+          <a class="btn orange" target="_blank" rel="noopener"
+             href="https://www.google.com/maps/search/?api=1&query=民治58+桃園市龍潭區民治路58號">🧭 導航</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===== 6. KIMOJI 咖啡館 ===== -->
+    <article class="card" data-type="cafe">
+      <iframe loading="lazy" title="KIMOJI 咖啡館 地圖"
+        src="https://www.google.com/maps?q=KIMOJI+咖啡館+桃園市龍潭區民治路375號&output=embed"></iframe>
+      <div class="body">
+        <span class="tag">咖啡館</span>
+        <h3>KIMOJI 咖啡館</h3>
+        <p>家庭經營的咖啡館，供應早午餐與咖啡。國定假日及連續假日照常營業（假日不接受訂位）。</p>
+        <div class="meta">
+          <b>地址：</b>龍潭區民治路 375 號<br>
+          <b>電話：</b><a href="tel:0915681002">0915-681-002</a><br>
+          <b>營業：</b>週三、四公休；週一、二 11:00–18:30；週五 11:00–20:00；週六、日 8:00–20:00<br>
+          <span class="note">颱風或天候不佳時，請先來電確認。</span>
+        </div>
+        <div class="actions">
+          <a class="btn" href="tel:0915681002">📞 撥打電話</a>
+          <a class="btn orange" target="_blank" rel="noopener"
+             href="https://www.google.com/maps/search/?api=1&query=KIMOJI+咖啡館+桃園市龍潭區民治路375號">🧭 導航</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===== 7. 等等Bar ===== -->
+    <article class="card" data-type="cafe">
+      <iframe loading="lazy" title="等等Bar 地圖"
+        src="https://www.google.com/maps?q=等等Bar+桃園市龍潭區民治路367號&output=embed"></iframe>
+      <div class="body">
+        <span class="tag">咖啡・餐酒</span>
+        <h3>等等Bar</h3>
+        <p>咖啡廳兼餐酒館，供應早午餐與輕食，也有素食餐點。晚上九點後要前往請先來電。</p>
+        <div class="meta">
+          <b>地址：</b>龍潭區民治路 367 號<br>
+          <b>電話：</b><a href="tel:034711186">03-471-1186</a><br>
+          <b>營業：</b>週三公休；週一、二、四、五 12:00–23:00；週六、日 10:00–23:00
+        </div>
+        <div class="actions">
+          <a class="btn" href="tel:034711186">📞 撥打電話</a>
+          <a class="btn orange" target="_blank" rel="noopener"
+             href="https://www.google.com/maps/search/?api=1&query=等等Bar+桃園市龍潭區民治路367號">🧭 導航</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===== 8. Zhu Yuan Cafe ===== -->
+    <article class="card" data-type="cafe">
+      <iframe loading="lazy" title="Zhu Yuan Cafe 地圖"
+        src="https://www.google.com/maps?q=Zhu+Yuan+Cafe+桃園市龍潭區民有路267號&output=embed"></iframe>
+      <div class="body">
+        <span class="tag">咖啡・西式餐點</span>
+        <!-- 【修改】若有中文店名，請改在這裡 -->
+        <h3>Zhu Yuan Cafe</h3>
+        <p>鄉間的咖啡廳，供應咖啡茶飲、義大利麵與甜點。</p>
+        <div class="meta">
+          <b>地址：</b>龍潭區民有路 267 號<br>
+          <b>電話：</b><a href="tel:034714222">03-471-4222</a><br>
+          <b>營業：</b>每日 11:00–20:30
+        </div>
+        <div class="actions">
+          <a class="btn" href="tel:034714222">📞 撥打電話</a>
+          <a class="btn orange" target="_blank" rel="noopener"
+             href="https://www.google.com/maps/search/?api=1&query=Zhu+Yuan+Cafe+桃園市龍潭區民有路267號">🧭 導航</a>
+        </div>
+      </div>
+    </article>
+
+  </div>
+
+  <div class="panel">
+    <h2>🙋 想推薦或更正店家資訊？</h2>
+    <p>如果店家資訊有變動，或想推薦里內好店，歡迎洽里辦公室。</p>
+    <a class="btn orange" href="tel:0200000000">📞 洽詢里辦公室</a>
+    <p class="note">營業時間與電話來自 Google 地圖，可能隨時調整，出門前建議先來電確認。</p>
+  </div>
+
+</main>
+
+<footer>
+  © 2026 龍潭區大平里辦公室<br>
+  <a href="index.html" style="color:#888;">回首頁</a>
+</footer>
+
+<script>
+  // 篩選按鈕：全部／中式客家／咖啡早午餐
+  var buttons = document.querySelectorAll('#filters button');
+  var cards = document.querySelectorAll('#grid .card');
+  buttons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      buttons.forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      var f = btn.getAttribute('data-filter');
+      cards.forEach(function (c) {
+        c.classList.toggle('hidden', f !== 'all' && c.getAttribute('data-type') !== f);
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
