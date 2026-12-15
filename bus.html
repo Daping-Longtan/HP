@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="經過石門水庫的 6 條桃園公車路線，標示兩個方向的次班車發車時間與發車地點，並可查詢即時到站。" />
+    <link rel="icon" href="data:," />
+    <title>石門水庫公車查詢｜桃園公車次班車</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f6f3;
+        --surface: #ffffff;
+        --text: #12211c;
+        --dim: #54665e;
+        --border: #dde5df;
+        --accent: #0b5d4e;
+        --on-accent: #ffffff;
+        --amber: #f2a900;
+        --on-amber: #241a00;
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1512;
+          --surface: #16211c;
+          --text: #eef4f0;
+          --dim: #a7bab0;
+          --border: #26362f;
+          --accent: #2ea88c;
+          --on-accent: #06231c;
+          --amber: #f2a900;
+          --on-amber: #241a00;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, a.btn { min-height: 44px; font-family: inherit; cursor: pointer; }
+      main { max-width: 48rem; margin: 0 auto; padding: 0 1rem 3.5rem; }
+      .kicker { margin: 1.5rem 0 0; font-size: .9rem; font-weight: 700; letter-spacing: .04em; color: var(--accent); }
+      h1 { margin: .25rem 0 0; font-size: 1.9rem; line-height: 1.25; font-weight: 800; }
+      .lede { margin: .6rem 0 0; font-size: 1rem; line-height: 1.65; color: var(--dim); }
+      .nowline { margin: 1rem 0 0; font-size: .95rem; font-weight: 700; }
+      .nowline span { color: var(--dim); font-weight: 600; }
+      ul.routes { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .75rem; }
+      li.route { background: var(--surface); border-radius: var(--radius); overflow: hidden; }
+      button.card {
+        display: block; width: 100%; text-align: left; background: none; border: 0;
+        color: inherit; padding: 1rem; font-size: 1rem;
+      }
+      .card-top { display: flex; align-items: center; gap: .75rem; }
+      .code {
+        flex: 0 0 auto; min-width: 4.5rem; min-height: 3.5rem; padding: .25rem .5rem;
+        display: flex; align-items: center; justify-content: center;
+        background: var(--amber); color: var(--on-amber);
+        border-radius: .75rem; font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums;
+      }
+      .card-head { flex: 1 1 auto; min-width: 0; }
+      .route-name { display: block; font-size: 1.12rem; font-weight: 800; line-height: 1.35; }
+      .route-tag { display: block; margin-top: .15rem; font-size: .9rem; font-weight: 700; color: var(--accent); }
+      .route-note { display: block; margin-top: .25rem; font-size: .9rem; line-height: 1.55; color: var(--dim); }
+      .chev { flex: 0 0 auto; font-size: 1.25rem; color: var(--dim); }
+      .next { display: block; margin-top: .75rem; background: var(--bg); border-radius: .75rem; padding: .5rem .75rem; }
+      .next-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .5rem; padding: .3rem 0; }
+      .next-label { font-size: .9rem; font-weight: 700; color: var(--dim); }
+      .next-date { font-size: .95rem; font-weight: 700; }
+      .next-time { font-size: 1.5rem; font-weight: 800; line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums; }
+      .next-origin { font-size: 1rem; font-weight: 800; }
+      .next-dest, .next-until { font-size: .9rem; color: var(--dim); font-weight: 600; }
+      .panel { border-top: 1px solid var(--border); padding: 1rem; }
+      .panel h2 { margin: 0; font-size: 1rem; font-weight: 800; }
+      .panel-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+      .pill {
+        display: inline-flex; align-items: center; padding: .45rem .9rem; border-radius: 999px;
+        border: 1px solid var(--border); background: var(--surface); color: var(--text);
+        font-size: .92rem; font-weight: 700; text-decoration: none;
+      }
+      .pill.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+      .pill[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+      .pill:disabled { opacity: .55; cursor: default; }
+      .timetable { margin-top: .9rem; display: grid; gap: .9rem; }
+      @media (min-width: 36rem) { .timetable { grid-template-columns: 1fr 1fr; } }
+      .tt-dir h3 { margin: 0 0 .4rem; font-size: .95rem; font-weight: 800; }
+      .tt-times { display: flex; flex-wrap: wrap; gap: .35rem; }
+      .tt-time {
+        padding: .3rem .55rem; border-radius: .5rem; background: var(--bg);
+        font-size: .95rem; font-weight: 700; font-variant-numeric: tabular-nums;
+      }
+      .tt-time.is-next { background: var(--amber); color: var(--on-amber); }
+      .tt-time.is-past { color: var(--dim); font-weight: 500; }
+      .tt-empty { font-size: .92rem; color: var(--dim); line-height: 1.6; }
+      .live-msg { margin-top: .8rem; background: var(--bg); border-radius: var(--radius); padding: .8rem 1rem; font-size: .95rem; line-height: 1.65; }
+      .live-meta { margin-top: .6rem; font-size: .82rem; color: var(--dim); }
+      ol.stops { list-style: none; margin: .6rem 0 0; padding: 0; }
+      ol.stops li { display: flex; align-items: center; gap: .75rem; padding: .55rem 0; border-bottom: 1px solid var(--border); }
+      ol.stops li:last-child { border-bottom: 0; }
+      .stop-name { flex: 1 1 auto; min-width: 0; font-size: 1rem; }
+      .stop-name.is-reservoir { font-weight: 800; }
+      .badge { margin-left: .5rem; padding: .1rem .5rem; border-radius: 999px; background: var(--amber); color: var(--on-amber); font-size: .75rem; font-weight: 800; white-space: nowrap; }
+      .plate { display: block; font-size: .78rem; color: var(--dim); }
+      .eta { flex: 0 0 auto; padding: .25rem .6rem; border-radius: .5rem; background: var(--bg); font-size: .92rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .eta.soon { background: var(--accent); color: var(--on-accent); }
+      .stop-status { flex: 0 0 auto; font-size: .9rem; color: var(--dim); text-align: right; }
+      footer.sources { margin-top: 2.5rem; border-top: 1px solid var(--border); padding-top: 1rem; font-size: .9rem; line-height: 1.7; color: var(--dim); }
+      footer.sources a { color: var(--accent); font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="kicker">桃園公車 · 石門水庫</p>
+      <h1>經過石門水庫的公車</h1>
+      <p class="lede">
+        5 條直達石門水庫園區站點，外加 1 條到坪林站步行進園區。每條路線都標出兩個方向的
+        次班車發車時間與發車地點；點一條路線看完整班表與即時到站。班次都不密集，出發前先查好。
+      </p>
+      <p class="nowline" id="nowline">次班車 <span>依時刻表計算中…</span></p>
+
+      <ul class="routes" id="routes"></ul>
+
+      <footer class="sources">
+        <p>
+          路線資料來源：
+          <a href="https://zh.wikipedia.org/wiki/%E6%A1%83%E5%9C%92%E5%B8%82%E5%85%AC%E8%BB%8A%E8%B7%AF%E7%B7%9A%E5%88%97%E8%A1%A8" target="_blank" rel="noreferrer">維基百科「桃園市公車路線列表」</a>；
+          503 時刻表見
+          <a href="https://www.taiwantrip.com.tw/Frontend/Bustime/TimeTable/R0045" target="_blank" rel="noreferrer">台灣好行官網</a>。
+          次班車依交通部 TDX 時刻表（2026 年 12 月 15 日版本）計算，實際發車可能因路況調整；
+          503 國定假日班次以台灣好行公告為準。即時到站由交通部 TDX 提供，查不到時可改連
+          <a href="https://ebus.tycg.gov.tw/ibusWeb/routes/" target="_blank" rel="noreferrer">桃園市官方公車動態網</a>。
+        </p>
+      </footer>
+    </main>
+
+    <script>
+      // 石門水庫公車公開查詢頁 — 單一檔案。
+      // 次班車：內建 TDX 時刻表（2026-12-15 取得），在訪客裝置上依台北時間計算。
+      // 即時到站：點開路線時才向 TDX 免費訪客額度查詢（每位訪客自己的 IP 額度）。
+      var ROUTES = [
+        {
+          code: "5050", name: "中壢－石門水庫（經員樹林）", tag: "中壢出發 · 桃園客運",
+          note: "停坪林收費站、依山閣、嵩台、石門車站、溪州公園等園區站",
+          dirs: [
+            { origin: "中壢後火車站", dest: "溪洲公園",
+              weekday: ["06:30", "09:30", "17:00", "18:35", "19:45", "20:50"],
+              weekend: ["06:30", "09:30", "17:00", "18:35", "19:45"] },
+            { origin: "溪洲公園", dest: "中壢後火車站",
+              weekday: ["10:20", "11:00", "18:30", "19:55"],
+              weekend: ["10:20", "11:00", "18:30", "20:05"] }
+          ]
+        },
+        {
+          code: "5055", name: "中壢－石門水庫（經山仔頂）", tag: "中壢出發 · 桃園客運",
+          note: "停坪林收費站、依山閣、嵩台、石門車站、溪州公園等園區站",
+          dirs: [
+            { origin: "中壢後火車站", dest: "溪洲公園",
+              weekday: ["08:10", "11:00", "13:00", "15:40", "17:20"],
+              weekend: ["08:10", "11:00", "13:00", "15:40", "17:20"] },
+            { origin: "溪洲公園", dest: "中壢後火車站",
+              weekday: ["06:40", "08:00", "09:35", "14:20", "17:05"],
+              weekend: ["06:40", "08:00", "09:35", "14:20", "17:05"] }
+          ]
+        },
+        {
+          code: "503", name: "中壢－大溪陵寢（北橫遊客中心）", tag: "台灣好行大龍門線 · 假日行駛 · 桃園客運",
+          note: "去程停嵩台、回程停石門車站（壩頂）；僅週六、日行駛，國定假日以台灣好行公告為準",
+          dirs: [
+            { origin: "中壢總站", dest: "大溪陵寢（北橫遊客中心）",
+              weekday: [], weekend: ["08:30", "13:30"] },
+            { origin: "大溪陵寢（北橫遊客中心）", dest: "中壢總站",
+              weekday: [], weekend: ["10:30", "15:30"] }
+          ]
+        },
+        {
+          code: "5048", name: "龍潭－石門水庫（經十一份）", tag: "龍潭出發 · 桃園客運",
+          note: "停坪林收費站、依山閣、嵩台、石門車站、溪州公園等園區站；每天各 1 班",
+          dirs: [
+            { origin: "桃客龍潭新站", dest: "溪洲公園",
+              weekday: ["06:00"], weekend: ["06:00"] },
+            { origin: "溪洲公園", dest: "桃客龍潭新站",
+              weekday: ["12:35"], weekend: ["12:35"] }
+          ]
+        },
+        {
+          code: "5056", name: "桃園－石門水庫", tag: "桃園出發 · 桃園客運",
+          note: "停坪林收費站、依山閣、嵩台、石門車站、溪州公園等園區站",
+          dirs: [
+            { origin: "桃客總站", dest: "溪洲公園",
+              weekday: ["09:00", "18:35"], weekend: ["09:00", "18:35"] },
+            { origin: "溪洲公園", dest: "桃客總站",
+              weekday: ["06:30", "12:00"], weekend: ["06:30", "12:00"] }
+          ]
+        },
+        {
+          code: "5110", name: "大溪－坪林", tag: "大溪出發 · 鄰近路線（需步行）· 桃園客運",
+          note: "終點坪林站，下車步行約 850 公尺到溪洲公園／坪林收費站",
+          dirs: [
+            { origin: "大溪總站", dest: "坪林",
+              weekday: ["06:00", "06:50", "07:50", "08:45", "09:50", "11:10", "12:40", "15:30", "16:55", "18:20", "19:15"],
+              weekend: ["06:00", "06:50", "07:50", "08:45", "09:50", "11:10", "12:40", "15:30", "16:55", "18:20", "19:15"] },
+            { origin: "坪林", dest: "大溪總站",
+              weekday: ["07:13", "08:13", "09:08", "10:13", "11:33", "13:03", "15:53", "17:20", "18:43", "19:40"],
+              weekend: ["06:20", "07:13", "08:13", "09:08", "10:13", "11:33", "13:03", "15:53", "17:20", "18:43", "19:40"] }
+          ]
+        }
+      ];
+
+      var WEEKDAY_ZH = ["日", "一", "二", "三", "四", "五", "六"];
+      var OFFICIAL_SEARCH = "https://ebus.tycg.gov.tw/ibusWeb/routes/?q=";
+      var TDX_ETA = "https://tdx.transportdata.tw/api/basic/v2/Bus/EstimatedTimeOfArrival/City/Taoyuan/";
+      var RESERVOIR_STOP = /石門|坪林|嵩台|依山閣|溪州公園|溪洲公園|收費站|壩頂/;
+
+      function taipeiNow() {
+        var parts = new Intl.DateTimeFormat("en-US", {
+          timeZone: "Asia/Taipei", year: "numeric", month: "numeric", day: "numeric",
+          hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23"
+        }).formatToParts(new Date());
+        var get = function (t) {
+          for (var i = 0; i < parts.length; i++) if (parts[i].type === t) return Number(parts[i].value);
+          return 0;
+        };
+        return {
+          todayUtc: Date.UTC(get("year"), get("month") - 1, get("day")),
+          seconds: get("hour") * 3600 + get("minute") * 60 + get("second"),
+          clock: pad(get("hour")) + ":" + pad(get("minute"))
+        };
+      }
+      function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+      // Next departure for one direction, scanning up to 8 days ahead (503 weekends only).
+      function nextForDir(dir, now) {
+        var best = null;
+        for (var offset = 0; offset <= 8; offset++) {
+          var date = new Date(now.todayUtc + offset * 86400000);
+          var dow = date.getUTCDay();
+          var times = (dow === 0 || dow === 6) ? dir.weekend : dir.weekday;
+          for (var i = 0; i < times.length; i++) {
+            var hm = times[i].split(":");
+            var dep = Number(hm[0]) * 3600 + Number(hm[1]) * 60;
+            var diff = offset * 86400 + dep - now.seconds;
+            if (diff <= 0) continue;
+            var minutes = Math.ceil(diff / 60);
+            if (!best || minutes < best.minutes) {
+              best = { time: times[i], offset: offset, date: date, minutes: minutes };
+            }
+          }
+          if (best) break;
+        }
+        return best;
+      }
+
+      function dateLabel(next) {
+        if (next.offset === 0) return "今天";
+        if (next.offset === 1) return "明天";
+        return (next.date.getUTCMonth() + 1) + "/" + next.date.getUTCDate() +
+          "（" + WEEKDAY_ZH[next.date.getUTCDay()] + "）";
+      }
+      function untilLabel(minutes) {
+        if (minutes <= 2) return "即將發車";
+        if (minutes < 60) return "約 " + minutes + " 分鐘後";
+        if (minutes < 1440) {
+          var h = Math.floor(minutes / 60), m = minutes % 60;
+          return m === 0 ? "約 " + h + " 小時後" : "約 " + h + " 小時 " + m + " 分後";
+        }
+        return "";
+      }
+
+      function el(tag, cls, text) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text != null) n.textContent = text;
+        return n;
+      }
+
+      var openCode = null;
+      var liveCache = {}; // code -> { at: ms, directions: [...] }
+
+      function render() {
+        var now = taipeiNow();
+        var today = new Date(now.todayUtc);
+        document.getElementById("nowline").innerHTML = "";
+        var nl = document.getElementById("nowline");
+        nl.appendChild(document.createTextNode("次班車 "));
+        nl.appendChild(el("span", null,
+          "台北時間 " + (today.getUTCMonth() + 1) + "/" + today.getUTCDate() +
+          "（" + WEEKDAY_ZH[today.getUTCDay()] + "）" + now.clock + " · 依時刻表，每分鐘更新"));
+
+        var list = document.getElementById("routes");
+        list.innerHTML = "";
+        ROUTES.forEach(function (route) {
+          list.appendChild(routeCard(route, now));
+        });
+      }
+
+      function routeCard(route, now) {
+        var li = el("li", "route");
+        var open = openCode === route.code;
+        var btn = el("button", "card");
+        btn.type = "button";
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+
+        var top = el("span", "card-top");
+        top.appendChild(el("span", "code", route.code));
+        var head = el("span", "card-head");
+        head.appendChild(el("span", "route-name", route.name));
+        head.appendChild(el("span", "route-tag", route.tag));
+        head.appendChild(el("span", "route-note", route.note));
+        top.appendChild(head);
+        top.appendChild(el("span", "chev", open ? "▾" : "▸"));
+        btn.appendChild(top);
+
+        var nextBox = el("span", "next");
+        var summary = [];
+        route.dirs.forEach(function (dir) {
+          var next = nextForDir(dir, now);
+          var row = el("span", "next-row");
+          row.appendChild(el("span", "next-label", "次班車"));
+          if (next) {
+            row.appendChild(el("span", "next-date", dateLabel(next)));
+            row.appendChild(el("span", "next-time", next.time));
+            row.appendChild(el("span", "next-origin", dir.origin + " 發車"));
+            row.appendChild(el("span", "next-dest", "往 " + dir.dest));
+            var until = untilLabel(next.minutes);
+            if (until) row.appendChild(el("span", "next-until", until));
+            summary.push("次班車 " + dateLabel(next) + " " + next.time + " 自 " + dir.origin + " 發車");
+          } else {
+            row.appendChild(el("span", "next-dest", dir.origin + " 近期無班次，請到官方動態網確認"));
+          }
+          nextBox.appendChild(row);
+        });
+        btn.appendChild(nextBox);
+        btn.setAttribute("aria-label",
+          (open ? "收起 " : "查看 ") + route.code + " 路 " + route.name +
+          " 班表與即時到站。" + summary.join("；"));
+        btn.addEventListener("click", function () {
+          openCode = open ? null : route.code;
+          render();
+          if (openCode) loadLive(route);
+        });
+        li.appendChild(btn);
+        if (open) li.appendChild(panel(route, now));
+        return li;
+      }
+
+      function panel(route, now) {
+        var sec = el("section", "panel");
+        sec.setAttribute("aria-label", route.code + " 路班表與即時到站");
+        sec.appendChild(el("h2", null, "今日班表（" +
+          ((new Date(now.todayUtc).getUTCDay() === 0 || new Date(now.todayUtc).getUTCDay() === 6)
+            ? "假日" : "平日") + "）"));
+
+        var tt = el("div", "timetable");
+        route.dirs.forEach(function (dir) {
+          var box = el("div", "tt-dir");
+          box.appendChild(el("h3", null, dir.origin + " 發車 → " + dir.dest));
+          var dow = new Date(now.todayUtc).getUTCDay();
+          var times = (dow === 0 || dow === 6) ? dir.weekend : dir.weekday;
+          if (times.length === 0) {
+            box.appendChild(el("p", "tt-empty", "今天沒有班次（僅週六、日行駛）。"));
+          } else {
+            var wrap = el("div", "tt-times");
+            var next = nextForDir(dir, now);
+            times.forEach(function (t) {
+              var hm = t.split(":");
+              var dep = Number(hm[0]) * 3600 + Number(hm[1]) * 60;
+              var cls = "tt-time";
+              if (next && next.offset === 0 && next.time === t) cls += " is-next";
+              else if (dep <= now.seconds) cls += " is-past";
+              wrap.appendChild(el("span", cls, t));
+            });
+            box.appendChild(wrap);
+          }
+          tt.appendChild(box);
+        });
+        sec.appendChild(tt);
+
+        var liveHead = el("h2", null, "即時到站");
+        liveHead.style.marginTop = "1.1rem";
+        sec.appendChild(liveHead);
+        var actions = el("div", "panel-actions");
+        var refresh = el("button", "pill", "重新查詢");
+        refresh.type = "button";
+        refresh.setAttribute("aria-label", "重新查詢 " + route.code + " 路即時到站");
+        refresh.addEventListener("click", function () { loadLive(route, true); });
+        actions.appendChild(refresh);
+        var official = el("a", "pill primary", "官方動態網");
+        official.href = OFFICIAL_SEARCH + encodeURIComponent(route.code);
+        official.target = "_blank";
+        official.rel = "noreferrer";
+        official.setAttribute("aria-label", "到桃園市官方公車動態網查 " + route.code + " 路");
+        actions.appendChild(official);
+        sec.appendChild(actions);
+
+        var liveBox = el("div", null);
+        liveBox.id = "live-" + route.code;
+        sec.appendChild(liveBox);
+        return sec;
+      }
+
+      function liveBoxFor(code) { return document.getElementById("live-" + code); }
+
+      function loadLive(route, force) {
+        var box = liveBoxFor(route.code);
+        if (!box) return;
+        var cached = liveCache[route.code];
+        if (cached && !force && Date.now() - cached.at < 120000) {
+          renderLive(route, cached.directions, cached.at, false);
+          return;
+        }
+        box.innerHTML = "";
+        box.appendChild(el("p", "live-msg", "查詢即時到站中…（向交通部 TDX 查詢，稍等一下）"));
+
+        var controller = ("AbortController" in window) ? new AbortController() : null;
+        var timer = controller ? setTimeout(function () { controller.abort(); }, 15000) : null;
+        fetch(TDX_ETA + encodeURIComponent(route.code) + "?$format=JSON",
+          controller ? { signal: controller.signal } : {})
+          .then(function (res) {
+            if (timer) clearTimeout(timer);
+            if (res.status === 429) throw new Error("QUOTA");
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            var directions = parseEta(data, route.code);
+            liveCache[route.code] = { at: Date.now(), directions: directions };
+            if (openCode === route.code) renderLive(route, directions, Date.now(), false);
+          })
+          .catch(function (err) {
+            if (timer) clearTimeout(timer);
+            if (openCode !== route.code) return;
+            var box2 = liveBoxFor(route.code);
+            if (!box2) return;
+            box2.innerHTML = "";
+            var msg = (err && err.message === "QUOTA")
+              ? "TDX 免費訪客額度暫時用完（每人每天約 20 次）。上面的次班車與班表照常可看，即時到站請按「官方動態網」查詢，或稍後再試。"
+              : "即時到站暫時查不到。上面的次班車與班表照常可看，請按「官方動態網」查詢，或稍後按「重新查詢」。";
+            box2.appendChild(el("p", "live-msg", msg));
+          });
+      }
+
+      function parseEta(data, code) {
+        var byDir = {};
+        if (!Array.isArray(data)) return [];
+        data.forEach(function (row) {
+          if (!row || typeof row !== "object") return;
+          var routeName = row.RouteName && row.RouteName.Zh_tw;
+          if (routeName && String(routeName).toUpperCase() !== code) return;
+          var stopName = row.StopName && row.StopName.Zh_tw;
+          if (!stopName) return;
+          var direction = typeof row.Direction === "number" ? row.Direction : 0;
+          var estimate = typeof row.EstimateTime === "number" ? row.EstimateTime : null;
+          var status = typeof row.StopStatus === "number" ? row.StopStatus : 0;
+          var nextBus = typeof row.NextBusTime === "string" ? row.NextBusTime : "";
+          var plate = typeof row.PlateNumb === "string" ? row.PlateNumb : "";
+          var estimateText = "", statusText = "";
+          if (status === 1) statusText = nextBus ? "尚未發車 · 表定 " + clockOf(nextBus) : "尚未發車";
+          else if (status === 2) statusText = "交管不停靠";
+          else if (status === 3) statusText = "末班已過";
+          else if (status === 4) statusText = "今日未營運";
+          else if (estimate !== null) estimateText = estimate <= 60 ? "即將到站" : "約 " + Math.round(estimate / 60) + " 分";
+          else if (nextBus) statusText = "表定 " + clockOf(nextBus);
+          else statusText = "—";
+          if (!byDir[direction]) byDir[direction] = [];
+          byDir[direction].push({
+            name: stopName,
+            sequence: typeof row.StopSequence === "number" ? row.StopSequence : 0,
+            estimateText: estimateText, statusText: statusText,
+            plate: plate === "-1" ? "" : plate,
+            isReservoir: RESERVOIR_STOP.test(stopName)
+          });
+        });
+        return Object.keys(byDir).sort().map(function (k) {
+          var stops = byDir[k].sort(function (a, b) { return a.sequence - b.sequence; });
+          var dest = stops.length ? stops[stops.length - 1].name : "";
+          return { direction: Number(k), label: dest ? "往 " + dest : "方向 " + k, stops: stops };
+        }).filter(function (d) { return d.stops.length > 0; });
+      }
+      function clockOf(iso) {
+        var m = iso.match(/T(\d{2}):(\d{2})/);
+        return m ? m[1] + ":" + m[2] : iso;
+      }
+
+      var liveDirection = {};
+      function renderLive(route, directions, fetchedAt, stale) {
+        var box = liveBoxFor(route.code);
+        if (!box) return;
+        box.innerHTML = "";
+        if (directions.length === 0) {
+          box.appendChild(el("p", "live-msg",
+            "TDX 目前沒有這條路線的即時到站資料（可能非行駛時段）。次班車請看上方班表，或到官方動態網確認。"));
+          return;
+        }
+        var d = new Date(fetchedAt);
+        box.appendChild(el("p", "live-meta",
+          "資料時間 " + pad(d.getHours()) + ":" + pad(d.getMinutes()) +
+          (stale ? "（上次查到的資料）" : "") + " · 來源：交通部 TDX"));
+        var current = null;
+        directions.forEach(function (dir) {
+          if (dir.direction === liveDirection[route.code]) current = dir;
+        });
+        if (!current) current = directions[0];
+
+        if (directions.length > 1) {
+          var group = el("div", "panel-actions");
+          group.setAttribute("role", "group");
+          group.setAttribute("aria-label", "行駛方向");
+          directions.forEach(function (dir) {
+            var b = el("button", "pill", dir.label);
+            b.type = "button";
+            b.setAttribute("aria-pressed", current.direction === dir.direction ? "true" : "false");
+            b.setAttribute("aria-label", "顯示" + dir.label + "方向");
+            b.addEventListener("click", function () {
+              liveDirection[route.code] = dir.direction;
+              renderLive(route, directions, fetchedAt, stale);
+            });
+            group.appendChild(b);
+          });
+          box.appendChild(group);
+        }
+
+        var ol = el("ol", "stops");
+        current.stops.forEach(function (stop) {
+          var li = el("li", null);
+          var name = el("span", "stop-name" + (stop.isReservoir ? " is-reservoir" : ""), stop.name);
+          if (stop.isReservoir) name.appendChild(el("span", "badge", "石門水庫"));
+          if (stop.plate) name.appendChild(el("span", "plate", stop.plate));
+          li.appendChild(name);
+          if (stop.estimateText) {
+            li.appendChild(el("span", "eta" + (stop.estimateText === "即將到站" ? " soon" : ""), stop.estimateText));
+          } else {
+            li.appendChild(el("span", "stop-status", stop.statusText));
+          }
+          ol.appendChild(li);
+        });
+        box.appendChild(ol);
+      }
+
+      render();
+      setInterval(function () {
+        render();
+        if (openCode) {
+          for (var i = 0; i < ROUTES.length; i++) {
+            if (ROUTES[i].code === openCode) loadLive(ROUTES[i]);
+          }
+        }
+      }, 60000);
+    </script>
+  </body>
+</html>
